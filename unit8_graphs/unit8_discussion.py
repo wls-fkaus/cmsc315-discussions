@@ -33,7 +33,37 @@ def bfs(graph, start):
     - How BFS differs from depth-first traversal.
     """
 
-    pass
+    """Queue is used for when you want to follow the rule of first in first out.
+    Which would allow BFS here to visit airports in the order they are discovered.
+    A visited set would prevent visitng the same one again.
+    BFS explores nearby connections one by one while DFS will explore one path as much as possible first."""
+
+    #If starting airport exist first
+    if start not in graph:
+        return []
+    visited = set()
+    queue = deque()
+    traversal_order = []
+
+    #Add the starting airport to queue
+    visited.add(start)
+    queue.append(start)
+
+    while queue:
+        #remove first airport
+        current = queue.popleft()
+
+        #record visited airports
+        traversal_order.append(current)
+
+        #check all direct flight  connections
+        for neighbor in graph[current]:
+
+            #if not visited add!
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    return traversal_order
 
 
 def main():
@@ -52,6 +82,18 @@ def main():
 
     print("\n=== GRAPH STRUCTURE ===")
     print("TODO: Create and display a graph.")
+    #node: airport, edge: dirrect flight route
+
+    graph = {
+        "Atlanta": ["Chicago", "Dallas"], "Chicago": ["Atlanta", "New York", "Denver"],
+        "Dallas": ["Atlanta", "Los Angeles"], "New York": ["Chicago", "Boston"],
+        "Denver": ["Chicago", "Los Angeles"], "Los Angeles": ["Dallas", "Denver", "Seattle"], 
+        "Boston": ["New York"], "Seattle": ["Los Angeles"]
+    }
+
+        #Show all airports and connections
+    for airport in graph:
+        print(airport, "->", graph[airport])
 
     # ===============================
     # TODO (Student): BFS TRAVERSAL
@@ -67,6 +109,31 @@ def main():
 
     print("\n=== BFS TRAVERSAL ===")
     print("TODO: Perform and explain BFS traversal.")
+
+    start_airport = "Atlanta"
+
+    result = bfs(graph, start_airport)
+
+    print("Starting Airport:", start_airport)
+    print("Airport Traversal Order:", result)
+
+    #BFS will explore each level from atlanta to chicago, dallas to new york, denver, lost angeles and so on.
+
+    print("\nBFS explores nearby airports before")
+    print("moving to airports farther away.")
+
+    #additional airport
+    print("\n=== UPDATED FLIGHT CONNECTIONS ===")
+    #New airport and direct route
+    graph["Miami"] = ["Atlanta"]
+    graph["Atlanta"].append("Miami")
+
+    for airport in graph:
+        print(airport, "->", graph[airport])
+
+    updated_result = bfs(graph, start_airport)
+    print("\nUpdated BFS Traversal:")
+    print(updated_result)
 
     # ===============================
     # TODO (Student): EDGE CASES
@@ -85,6 +152,29 @@ def main():
 
     print("\n=== EDGE CASE TESTS ===")
     print("TODO: Demonstrate and explain edge cases.")
+
+    #first edge case - different starting point
+    print("\nEdge Case 1: Diffrent Starting Airport")
+    result = bfs(graph, "Chicago")
+
+    print("Starting Airport: Chicago")
+    print("Traversal Order:", result)
+
+    #BFS should start at Chicago and explore through each connected airports 
+
+    #Edge case two - disconnected airports
+    print("\nEdge Case 2: Disconnected Airports")
+
+    disconnected_graph = {
+        "Atlanta": ["Chicago"], "Chicago": ["Atlanta"], 
+        "Tokyo": ["Seoul"], "Seoul": ["Tokyo"]
+    }
+
+    result = bfs(disconnected_graph, "Atlanta")
+    print("Starting Airport: Atlanta")
+    print("Traversal Order:", result)
+
+    #Tokyo and Seoul won't be visited because it doesn't connect to chicago or atlanta from the previous flights
 
 
 
